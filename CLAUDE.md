@@ -14,6 +14,9 @@ status (OSC 7501) to herdr-core. Bash only; jq is the one dependency.
 - `lib/proc.sh` - finding the agent process, its terminal and launch flags
 - `lib/watch.sh` - the title watcher: one per agent process, via `hc events`
 - `agents/<name>.sh` - per agent: session id, resume command, kept flags, reply
+- `dsh-tui/` - DSH TUI plugin package: reports top-level session ids over OSC 7577
+  (`lib/report.js` pure wire/eligibility helpers, `lib/index.js` plugin entry,
+  `test/report.test.js` node:test coverage, `cordis.patch.yml` profile row)
 - `install.sh` - wires the hooks into each agent's config, `--uninstall` removes them
 - `tests/*.bats` - bats tests; `protocol.bats` checks herdr-core's published vectors;
   `proc.bats` finds an agent in a real process tree and in macOS `ps` output;

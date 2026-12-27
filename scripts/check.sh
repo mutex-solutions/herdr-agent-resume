@@ -18,4 +18,9 @@ scripts/check-sizes.sh
 echo "== tests"
 bats tests
 
+if command -v node >/dev/null 2>&1; then
+	echo "== dsh-tui plugin tests"
+	node --test dsh-tui/test/*.test.js
+fi
+
 echo "all checks passed"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wire herdr-agent-hook into the agents installed for this user, or remove it.
+# Wire herdr-agent-hook and the DSH TUI plugin for this user, or remove what it added.
 #   ./install.sh               install (safe to run again)
 #   ./install.sh --uninstall   remove every entry this script added
 # Each config file is backed up next to itself before it is changed.
@@ -174,6 +174,39 @@ cursor_functions() {
 	done
 }
 
+# DSH TUI profiles that load @deepseek-harness-tui/dsh-tui.
+dsh_profiles() {
+	local home=${DSH_HOME:-${HOME}/.dsh} pkg profile
+	[[ -d "${home}/profiles" ]] || return 0
+	for pkg in "${home}/profiles"/*/package.json; do
+		[[ -f "${pkg}" ]] || continue
+		jq -e '(.dsh.profile.bundles // []) | index("@deepseek-harness-tui/dsh-tui")' "${pkg}" >/dev/null 2>&1 || continue
+		profile=$(basename "$(dirname "${pkg}")")
+		echo "${profile}"
+	done
+}
+
+# Install or remove the bundled DSH TUI plugin in each DSH TUI profile.
+dsh_plugins() {
+	local profile pkg home=${DSH_HOME:-${HOME}/.dsh}
+	while IFS= read -r profile; do
+		pkg="${home}/profiles/${profile}/package.json"
+		if [[ "${MODE}" == install ]]; then
+			if ! command -v dsh >/dev/null 2>&1; then
+				say "DSH TUI (${profile}): dsh not found; install the plugin with: dsh plugin --profile ${profile} add file:${ROOT}/dsh-tui"
+				continue
+			fi
+			if ! dsh plugin --profile "${profile}" add "file:${ROOT}/dsh-tui" >/dev/null 2>&1; then
+				say "DSH TUI (${profile}): plugin install failed; run: dsh plugin --profile ${profile} add file:${ROOT}/dsh-tui" >&2
+				continue
+			fi
+		elif command -v dsh >/dev/null 2>&1 && jq -e '.dependencies["herdr-agent-resume-dsh-tui"]' "${pkg}" >/dev/null 2>&1; then
+			dsh plugin --profile "${profile}" remove herdr-agent-resume-dsh-tui >/dev/null 2>&1 || true
+		fi
+		say "DSH TUI (${profile}): ${MODE} done (dsh plugin)"
+	done < <(dsh_profiles)
+}
+
 main() {
 	case "${1:-}" in
 		"") ;;
@@ -225,6 +258,7 @@ main() {
 		freehand_hooks "${HOME}/.freehand/config.json"
 		say "Freehand: ${MODE} done (~/.freehand/config.json)"
 	fi
+	dsh_plugins
 	local rc shown=""
 	while IFS= read -r rc; do
 		rc_block "${HOME}/${rc}"

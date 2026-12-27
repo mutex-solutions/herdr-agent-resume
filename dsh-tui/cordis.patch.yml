@@ -1,0 +1,6 @@
+# Bundle patch: mount the DSH TUI resume reporter as a profile row.
+- insert:
+    - id: herdr-agent-resume-dsh-tui
+      name: herdr-agent-resume-dsh-tui
+      inject:
+        - sessions
