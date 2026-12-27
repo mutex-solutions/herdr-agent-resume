@@ -1,5 +1,11 @@
 # herdr-agent-resume
 
+> **Fork notice:** This repository is a fork of
+> [mikhailsal/herdr-agent-resume](https://github.com/mikhailsal/herdr-agent-resume)
+> by Mikhail Salnikov, maintained by Mutex Solutions. The original project is
+> MIT-licensed. This fork adds the DSH TUI resume plugin (`dsh-tui/`) and
+> installs it through `install.sh`.
+
 Hooks that make coding agents come back by themselves in
 [herdr](https://herdr.dev) after a reboot, a crash or a core restart.
 
@@ -82,7 +88,7 @@ one a Mac comes with will do), jq and herdr-core 0.1.23 or later. The DSH TUI
 plugin also needs `dsh` and its profile's pnpm if a DSH TUI profile exists.
 
 ```sh
-git clone https://github.com/mikhailsal/herdr-agent-resume
+git clone https://github.com/mutex-solutions/herdr-agent-resume
 cd herdr-agent-resume
 ./install.sh            # or: make install
 ```
@@ -239,4 +245,6 @@ See [CLAUDE.md](CLAUDE.md) for the limits.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE). Original work Copyright (c) 2026 Mikhail Salnikov
+([mikhailsal/herdr-agent-resume](https://github.com/mikhailsal/herdr-agent-resume));
+fork changes Copyright (c) 2026 Mutex Solutions, released under the same license.
