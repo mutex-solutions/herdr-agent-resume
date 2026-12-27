@@ -4,7 +4,7 @@
 setup() {
 	INSTALL="${BATS_TEST_DIRNAME}/../install.sh"
 	TEST_DIR=$(mktemp -d -t herdr-test.XXXXXX)
-	export HOME="${TEST_DIR}" SHELL=/bin/bash
+	export HOME="${TEST_DIR}" SHELL=/bin/bash DSH_HOME="${TEST_DIR}/.dsh"
 	mkdir -p "${HOME}/.claude" "${HOME}/.codex" "${HOME}/.cursor" "${HOME}/.gemini/config"
 	cat >"${HOME}/.claude/settings.json" <<-'EOF'
 		{"model": "opus", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "other-stop"}]}]}}
@@ -188,4 +188,21 @@ count_ours() {
 	chmod +x "${HOME}/bin/codex"
 	run env PATH="${HOME}/bin:${PATH}" HC_TERMINAL_ID=t1 zsh -fc "source '${HOME}/.zshrc'; codex resume 019a"
 	[ "${output}" = "--no-daemon resume 019a" ]
+}
+
+@test "DSH TUI profiles install and remove the bundled plugin" {
+	mkdir -p "${HOME}/.dsh/profiles/dsh-tui" "${HOME}/bin"
+	cat >"${HOME}/.dsh/profiles/dsh-tui/package.json" <<-'EOF'
+		{"dependencies": {}, "dsh": {"profile": {"bundles": ["@deepseek-harness-tui/dsh-tui"]}}}
+	EOF
+	printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"${DSH_TEST_LOG:?}"\n' >"${HOME}/bin/dsh"
+	chmod +x "${HOME}/bin/dsh"
+	export DSH_HOME="${HOME}/.dsh" DSH_TEST_LOG="${HOME}/dsh.log"
+	PATH="${HOME}/bin:${PATH}" "${INSTALL}" >/dev/null
+	grep -q 'plugin --profile dsh-tui add file:.*/dsh-tui' "${HOME}/dsh.log"
+	jq '.dependencies["herdr-agent-resume-dsh-tui"] = "file:.dsh-agent"' \
+		"${HOME}/.dsh/profiles/dsh-tui/package.json" >"${HOME}/dsh-package.tmp"
+	mv "${HOME}/dsh-package.tmp" "${HOME}/.dsh/profiles/dsh-tui/package.json"
+	PATH="${HOME}/bin:${PATH}" "${INSTALL}" --uninstall >/dev/null
+	grep -q 'plugin --profile dsh-tui remove herdr-agent-resume-dsh-tui' "${HOME}/dsh.log"
 }

@@ -8,7 +8,7 @@ check:
 hooks:
 	git config core.hooksPath .githooks
 
-# Wire the hooks into Claude Code, Codex, Cursor CLI, Antigravity CLI and Freehand.
+# Wire the hooks into Claude Code, Codex, Cursor CLI, Antigravity CLI, Freehand and DSH TUI.
 install:
 	./install.sh
 

@@ -5,11 +5,11 @@ Hooks that make coding agents come back by themselves in
 
 herdr-core (`hc`) keeps terminals across restarts, and since 0.1.23 it restarts
 the program in a kept terminal if the program told it how, through the OSC 7577
-resume protocol. Claude Code, Cursor CLI, Antigravity CLI and Freehand do not
-speak that protocol yet, and Codex does only when started without flags such as
-`--yolo` ([more](#codex-0176-and-later)), so after a reboot their terminals come
-back as a bare shell. These hooks tell herdr the exact resume command for the
-running conversation, for example `claude --resume <session-id>`.
+resume protocol. Claude Code, Cursor CLI, Antigravity CLI, Freehand and DSH TUI
+do not speak that protocol yet, and Codex does only when started without flags
+such as `--yolo` ([more](#codex-0176-and-later)), so after a reboot their
+terminals come back as a bare shell. These hooks tell herdr the exact resume
+command for the running conversation, for example `claude --resume <session-id>`.
 
 | Agent | Hooks file | Resume command herdr gets |
 |---|---|---|
@@ -18,6 +18,7 @@ running conversation, for example `claude --resume <session-id>`.
 | Cursor CLI | `~/.cursor/hooks.json` | `cursor-agent [flags] --resume=<id>` |
 | Antigravity CLI | `~/.gemini/config/hooks.json` | `agy [flags] --conversation <id>` |
 | [Freehand](https://github.com/microsoft/FreeHand) | `~/.freehand/config.json` | `freehand --resume <id>` |
+| DSH TUI (`dsh-tui`) | DSH profile plugin (`dsh plugin`) | `dsh-tui --resume <id>` |
 
 herdr gets each command behind `bin/herdr-agent-run <agent>`. When herdr
 resumes an agent, that wrapper reports the command again at once and then
@@ -33,6 +34,13 @@ report is sent when a session starts and again on every prompt (in Freehand
 after every turn), so it follows new chats and resumed sessions. A new Claude
 Code session is not saved until its first prompt, so until then herdr gets
 plain `claude [flags]` and brings back a new session.
+
+DSH TUI gets its report from a small bundled plugin (`dsh-tui/`) installed into
+the DSH profile by `install.sh`. It reports top-level sessions once they have
+events, ignores subagent and side conversations, and only runs inside a
+herdr-core terminal (`OSC7577_TOKEN` set). The report uses the default DSH
+backend; a session running another kernel backend needs that backend's own
+resume command.
 
 A new chat inside a running agent is picked up as follows:
 
@@ -70,12 +78,20 @@ herdr cannot tell it is an agent from its process name. So the installer adds
 ## Install
 
 Runs on Linux and macOS (see [macOS](#macos)). Needs bash 3.2 or later (the
-one a Mac comes with will do), jq and herdr-core 0.1.23 or later.
+one a Mac comes with will do), jq and herdr-core 0.1.23 or later. The DSH TUI
+plugin also needs `dsh` and its profile's pnpm if a DSH TUI profile exists.
 
 ```sh
 git clone https://github.com/mikhailsal/herdr-agent-resume
 cd herdr-agent-resume
 ./install.sh            # or: make install
+```
+
+If `dsh` is not on PATH when `install.sh` runs, install the DSH TUI plugin
+later with:
+
+```sh
+dsh plugin --profile dsh-tui add file:"$PWD/dsh-tui"
 ```
 
 The installer only touches the agents that are installed, adds each hook once
@@ -123,6 +139,11 @@ terminals, starts agy with `SSH_CONNECTION` set, and the resume command keeps
 that variable. Sign in once in that mode (agy prints a URL and asks for a code).
 
 ## Tested
+
+On DSH TUI 0.22.0 (Linux, herdr-core 0.1.23), the bundled plugin reported the
+top-level session ids of three running DSH TUI terminals; recovery with the
+reported `dsh-tui --resume <id>` command was validated in an isolated
+herdr-core session.
 
 On Linux with herdr-core 0.1.23, Claude Code 2.1.337, Codex 0.174.0, Cursor
 CLI 2026.12.04 and Antigravity CLI 1.5.25:

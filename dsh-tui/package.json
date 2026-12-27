@@ -1,0 +1,24 @@
+{
+  "name": "herdr-agent-resume-dsh-tui",
+  "version": "0.1.0",
+  "description": "Report dsh-tui sessions to herdr-core over the OSC 7577 resume protocol",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mutex-solutions/herdr-agent-resume.git"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
